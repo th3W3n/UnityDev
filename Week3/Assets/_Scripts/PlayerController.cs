@@ -30,6 +30,9 @@ public class PlayerController : MonoBehaviour
 
     private Collider2D col;
 
+    [SerializeField] private SpriteRenderer bodySR;
+
+    private float trailY;
 
 
     private void Awake()
@@ -44,6 +47,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
+        trailY = trailPS.transform.localPosition.y;
     }
     private void Update()
     {
@@ -56,12 +60,13 @@ public class PlayerController : MonoBehaviour
         {
             Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             Vector2 dir = (mousePos - transform.position).normalized;
-            transform.up = dir;
             rb.AddForce(dir * thrustForce);
 
             if (rb.linearVelocity.magnitude > maxSpeed)
                 rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
         }
+
+        FaceMovement();
 
         bool isMoving = Mouse.current.leftButton.isPressed;
         if (isMoving && !trailPS.isEmitting) trailPS.Play();
@@ -113,5 +118,19 @@ public class PlayerController : MonoBehaviour
         float danger = 1f - Mathf.InverseLerp(nearDetectDist, farDetectDist, nearest);
         GM.Instance.PlaySFX_Beep(Mathf.Lerp(farDistPitch, nearDistPitch, danger));
         beepTimer = Mathf.Lerp(farDistInterval, nearDistInterval, danger);
+    }
+    private void FaceMovement()
+    {
+        Vector2 v = rb.linearVelocity;
+        if (v.sqrMagnitude < 0.01f) return;
+
+        transform.right = v.normalized;
+
+        bool facingLeft = v.x < 0;
+        bodySR.flipY = facingLeft;
+
+        Vector3 p = trailPS.transform.localPosition;
+        p.y = facingLeft ? -trailY : trailY;
+        trailPS.transform.localPosition = p;
     }
 }
