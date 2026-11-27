@@ -124,7 +124,7 @@ public class PlayerController : MonoBehaviour
         Vector2 v = rb.linearVelocity;
         if (v.sqrMagnitude < 0.01f) return;
 
-        transform.right = v.normalized;
+        rb.rotation = Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
 
         bool facingLeft = v.x < 0;
         bodySR.flipY = facingLeft;
